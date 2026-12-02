@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="key_misc_minimal_brightness" value="false" />
+    <boolean name="key_ims_request_network" value="false" />
+    <boolean name="key_misc_multi_camera" value="true" />
+    <boolean name="key_huawei_headset_fix" value="false" />
+    <boolean name="key_samsung_fod_single_click" value="false" />
+    <string name="key_misc_fod_color">00ff00</string>
+    <string name="key_samsung_flash_strength">1</string>
+    <boolean name="key_misc_linear_brightness" value="false" />
+    <string name="key_samsung_backlight_multiplier">-1</string>
+    <boolean name="key_doze_pocket" value="false" />
+    <string name="key_misc_display_fps">-1</string>
+    <string name="key_misc_bluetooth">-1</string>
+    <boolean name="key_ims_force_enable_setting" value="false" />
+    <string name="key_custom_font_family"></string>
+    <boolean name="key_samsung_audio_stereo" value="true" />
+    <boolean name="key_samsung_alternate_audio_policy" value="false" />
+    <boolean name="key_doze_chopchop" value="false" />
+    <string name="key_misc_rounded_corners_overlay">-1</string>
+    <boolean name="key_misc_no_hwcomposer" value="false" />
+    <boolean name="key_misc_mediatek_touch_hint_rotate" value="false" />
+    <boolean name="key_misc_remotectl" value="false" />
+    <boolean name="key_misc_headset_devinput" value="false" />
+    <boolean name="key_samsung_high_brightness" value="false" />
+    <boolean name="key_misc_allow_binder_thread_on_incoming_calls" value="false" />
+    <string name="key_misc_max_aspect_ratio_pre_o">1.86</string>
+    <boolean name="key_misc_storage_fuse" value="false" />
+    <boolean name="key_misc_force_navbar_off" value="false" />
+    <boolean name="key_misc_force_camera2api_hal3" value="true" />
+    <boolean name="key_misc_aod" value="false" />
+    <boolean name="key_samsung_camera_ids" value="false" />
+    <boolean name="key_samsung_colorspace" value="false" />
+    <string name="key_misc_rounded_corners">-1</string>
+    <boolean name="key_misc_disable_audio_effects" value="true" />
+    <boolean name="key_samsung_extra_sensors" value="false" />
+    <boolean name="key_misc_dt2w" value="false" />
+    <boolean name="key_misc_dynamic_sysbta" value="true" />
+    <string name="key_misc_camera_timestamp">-1</string>
+    <string name="key_custom_accent_color"></string>
+    <string name="key_misc_fps_divisor">1</string>
+    <string name="key_samsung_esco_transport_unit_size">16</string>
+    <string name="key_custom_icon_pack"></string>
+    <boolean name="key_samsung_double_tap_to_wake" value="true" />
+    <boolean name="key_misc_disable_buttons_backlight" value="false" />
+    <boolean name="key_misc_restart_ril" value="false" />
+    <string name="key_custom_pointer_type">0</string>
+    <boolean name="key_samsung_glove_mode" value="false" />
+    <string name="key_custom_icon_shape"></string>
+    <boolean name="key_samsung_wireless_charging_transmit" value="false" />
+    <boolean name="key_doze_handwave" value="false" />
+    <boolean name="key_samsung_broken_fingerprint" value="false" />
+    <string name="key_misc_mobile_signal">default</string>
+    <boolean name="key_samsung_disable_back_mic" value="false" />
+    <boolean name="key_misc_backlight_scale" value="false" />
+</map>
