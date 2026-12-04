@@ -1,0 +1,88 @@
+=========================================================
+A21s-AllInOne-Fix-v2.zip — زيب واحد بعد فلاش الروم
+=========================================================
+
+الغرض:
+بعد ما تفلش Pixel Experience 13 (System.img) وتفلش Magisk (البوت
+المباتش)، تركّب الزيب ده مرة واحدة. من غير ما تشغّل أي سكربت أو
+أمر adb. الإصلاحات بتاعته بتتطبّق تلقائيًا في كل إقلاع.
+
+MD5: 5B553D1E09AD73AD918B4C5F0BC52D26
+SHA256: 0628E6E7349BF4E33726C51BD5767422A706093F9AB7B94C4DFEBA7C63AF6E90
+الحجم: 73.89 MB
+
+الجديد في v2:
+- إضافة موديول a21s_bootanim_fix v1.2: يعيد بناء أنيميشن الإقلاع
+  الأصلي بنفس الرسومات والألوان، لكن بمقاس 720x1559 وtrim.txt
+  متوافق مع شاشة A21s 720x1600. ده بيمنع الـ runtime من تصغير
+  الكانفس للنص (اللي كان بيرمي اللوجو أسفل يمين)، فاللوجو والكلمة
+  بيظهروا في نص الشاشة.
+- نفس محتوى v1 بالكامل (Dialer 247 + Face Unlock + Treble/الصوت).
+
+مهم:
+الزيب ده ما بيpatchش البوت. لازم Magisk يكون مركّب (يعني البوت
+مباتش) قبل تركيبه. لو عملت Format Data، الموديولات هتتنصب من
+جديد من الزيب في أول إقلاع.
+
+التركيب:
+1) فلش الروم.
+2) فلش Magisk (البوت المباتش).
+3) من TWRP / OrangeFox: Install > اختر A21s-AllInOne-Fix-v2.zip
+   > Swipe to flash > Reboot.
+   أو من تطبيق Magisk: Modules > Install from storage > الزيب.
+
+إيه اللي بيعمله بالظبط:
+- يركّب موديول callrecording_pixel_247: Dialer 247 الموقّع من
+  Google + bind-mount للـ APK المباتش + كتم إعلان بداية/نهاية
+  التسجيل + phenotype flags.
+- يركّب موديول faceunlock_fix_a21s: /vendor/overlay/FaceConfigA21s.apk
+  عبر magic mount (sensorId 1008 / CustomFaceProvider).
+- يركّب موديول a21s_postboot_fix: يكتب إعدادات TrebleApp الصحيحة
+  (Alternate audio policy = OFF) ويضبط خصائص الصوت والبلوتوث،
+  ويخلي auto-update بتاع Google Dialer = 2 في كل إقلاع.
+- يركّب موديول a21s_bootanim_fix: أنيميشن الإقلاع الأصلي متمركز.
+- يصلح busybox بتاع Magisk لو ناقص.
+
+الفحص بعد أول إقلاع (باستخدام C:\platform-tools\adb.exe):
+
+  adb root
+  adb shell 'pm path com.google.android.dialer | sed "s/package://" | xargs md5sum'
+    => afda7acfc72a8c6bcfae6470b1a86ffe
+
+  adb shell 'ls /data/adb/modules'
+    => a21s_bootanim_fix
+       a21s_postboot_fix
+       callrecording_pixel_247
+       faceunlock_fix_a21s
+
+  adb shell 'cat /data/local/tmp/callrecording_pixel.log'
+  adb shell 'cat /data/local/tmp/a21s_postboot.log'
+
+  adb shell 'md5sum /product/media/bootanimation.zip'
+    => 4eb3115df77e1c749f27893b13a39c25
+
+  adb shell 'dumpsys audio | grep -A4 "STREAM_ALARM:" | grep -E "Min|Max"'
+    => Min: 1 / Max: 7
+
+  adb shell 'getprop persist.sys.phh.caf.audio_policy; getprop persist.sys.phh.disable_audio_effects'
+    => 0 ثم 1
+
+  adb shell 'ls -l /vendor/overlay/FaceConfigA21s.apk'
+    => موجود، 23754 بايت
+
+  adb shell 'md5sum /vendor/lib64/libexynoscamera3.so'
+    => 14a8490731b4b2c09510d0bfd9feb8af
+
+تحذيرات:
+- متحذفش /vendor/overlay/FaceConfigA21s.apk.
+- متعملش force-stop أو battery restriction لـ TrebleApp.
+- Alternate audio policy لازم يفضل OFF.
+- خصائص الكاميرا الحالية متلمسش:
+    persist.sys.phh.samsung.camera_ids=false
+    persist.sys.phh.include_all_cameras=true
+- الزيب ما بيغيّرش HAL ولا أي ملف كاميرا.
+- متغيّرش تصميم أنيميشن الإقلاع؛ الموديول بيستخدم نفس رسومات
+  الروم الأصلية.
+
+الملفات الأصلية (الزيبات القديمة) اتخليت زي ما هي، الزيب ده جديد
+ومستقل تمامًا.
