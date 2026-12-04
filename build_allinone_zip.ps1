@@ -1,9 +1,10 @@
 $ErrorActionPreference = 'Stop'
 
 $fixDir = 'D:\programs\2_SOFTWARE\SM-A21s\Roms\Custom roms\Android 13\pixel rom\Pixel Experience\fix-zips'
-$outZip = Join-Path $fixDir 'A21s-AllInOne-Fix-v1.zip'
+$outZip = Join-Path $fixDir 'A21s-AllInOne-Fix-v2.zip'
 $tmp    = 'D:\opencode_camera_extract\keep\_allinone_stage'
 $trebleSrc = 'D:\opencode_camera_extract\keep\workspace-fixes\treble_prefs_a21s.xml'
+$bootSrc = 'D:\opencode_camera_extract\keep\bootanim_fix'
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -40,6 +41,12 @@ Extract-Entry $crRec 'busybox'                     "$tmp\files\busybox"
 # ---- face unlock module ----
 Extract-Entry $fuZip 'module.prop'                 "$tmp\files\faceunlock\module.prop"
 Extract-Entry $fuZip 'vendor/overlay/FaceConfigA21s.apk' "$tmp\files\faceunlock\vendor\overlay\FaceConfigA21s.apk"
+
+# ---- boot animation module (already rebuilt for 720x1600, centered) ----
+New-Item -ItemType Directory -Force -Path "$tmp\files\bootanim\system\product\media" | Out-Null
+Copy-Item -LiteralPath "$bootSrc\module.prop" -Destination "$tmp\files\bootanim\module.prop" -Force
+Copy-Item -LiteralPath "$bootSrc\system\product\media\bootanimation.zip" -Destination "$tmp\files\bootanim\system\product\media\bootanimation.zip" -Force
+if (-not (Test-Path -LiteralPath "$tmp\files\bootanim\system\product\media\bootanimation.zip")) { throw 'bootanimation.zip missing' }
 
 # ---- treble prefs ----
 New-Item -ItemType Directory -Force -Path "$tmp\files\postboot" | Out-Null
@@ -131,6 +138,13 @@ write_prefs
 set_audio_props
 ensure_files
 
+# Copy Face Unlock overlay from module to system vendor (after screen unlock)
+if [ -w /vendor ]; then
+  cp -f /data/adb/modules/faceunlock_fix_a21s/vendor/overlay/FaceConfigA21s.apk /vendor/overlay/FaceConfigA21s.apk 2>/dev/null
+  chmod 0644 /vendor/overlay/FaceConfigA21s.apk 2>/dev/null
+  echo "Face overlay copied to system vendor" >> "$LOG"
+fi
+
 # Keep Dialer auto-update off (Play Store may be absent on first boot).
 if [ -f "$DB" ]; then
   V=$(sqlite3 "$DB" "select auto_update from appstate where package_name='com.google.android.dialer';" 2>/dev/null)
@@ -160,8 +174,8 @@ MODROOT=/data/adb/modules
 ui_print() { echo "$1"; }
 
 ui_print "=================================="
-ui_print " A21s All-in-One Fix v1"
-ui_print " Dialer 247 + Face + Treble"
+ui_print " A21s All-in-One Fix v2"
+ui_print " Dialer + Face + Treble + Boot"
 ui_print "=================================="
 
 mount /data 2>/dev/null || true
@@ -215,7 +229,17 @@ chmod 0755 "$P/service.sh"
 chmod 0644 "$P/module.prop" "$P/treble_prefs.xml"
 restorecon -R "$P" 2>/dev/null || true
 
-# 4) Repair Magisk busybox when the boot patch has no app installed
+# 4) Boot animation fix (Magisk module, id=a21s_bootanim_fix)
+B="$MODROOT/a21s_bootanim_fix"
+ui_print "- installing boot animation fix (centered)"
+rm -rf "$B"
+mkdir -p "$B/system/product/media"
+cp -f "$TMP/files/bootanim/module.prop" "$B/module.prop"
+cp -f "$TMP/files/bootanim/system/product/media/bootanimation.zip" "$B/system/product/media/bootanimation.zip"
+chmod 0644 "$B/module.prop" "$B/system/product/media/bootanimation.zip"
+restorecon -R "$B" 2>/dev/null || true
+
+# 5) Repair Magisk busybox when the boot patch has no app installed
 mkdir -p /data/adb/magisk
 cp -f "$TMP/files/busybox" /data/adb/magisk/busybox
 chmod 0755 /data/adb/magisk/busybox
@@ -233,7 +257,7 @@ ui_print "Done. Reboot once, then verify."
 exit 0
 '@
 [IO.File]::WriteAllText("$tmp\META-INF\com\google\android\update-binary", $updateBinary, (New-Object Text.UTF8Encoding($false)))
-[IO.File]::WriteAllText("$tmp\META-INF\com\google\android\updater-script", "ui_print(`"A21s All-in-One Fix v1`");`n", (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText("$tmp\META-INF\com\google\android\updater-script", "ui_print(`"A21s All-in-One Fix v2`");`n", (New-Object Text.UTF8Encoding($false)))
 
 # NOTE: do NOT put module.prop at the zip root. Magisk Manager would treat the
 # zip as a plain module and skip our META-INF update-binary, installing nothing.
