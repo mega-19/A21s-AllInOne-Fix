@@ -1,8 +1,15 @@
-# A21s All-in-One Fix v1
+# A21s All-in-One Fix v2
 
 زيب واحد يركّب كل إصلاحات Samsung Galaxy A21s على Pixel Experience 13 (Treble GSI) بعد الفلاش النضيف — من غير أي أوامر adb أو سكربتات يدوية.
 
 الإصلاحات كلها **systemless**؛ صورة الروم نفسها **ما اتنعدلتش**.
+
+---
+
+## 🆕 الجديد في v2
+
+- **إصلاح أنيميشن الإقلاع**: نفس رسومات ولوجو الروم الأصلي (مفيش تصميم جديد)، لكن أعيد بناؤه بمقاس `720x1559` و`trim.txt` متوافق مع شاشة A21s `720x1600`. ده بيمنع الـ runtime من تصغير الكانفس للنص — اللي كان بيرمي اللوجو أسفل يمين — فاللوجو والكلمة بيظهروا في **نص الشاشة**.
+- نفس محتوى v1 بالكامل بدون أي تغيير في إعدادات الكاميرا/HAL.
 
 ---
 
@@ -22,8 +29,10 @@
 | صوت نهاية التسجيل MD5 | `315c3b35e29a42e7faa830508d805a7c` |
 | Face overlay MD5 | `4aa9952af09c0049239c92340f72794c` (23754 bytes) |
 | Camera HAL MD5 | `14a8490731b4b2c09510d0bfd9feb8af` (الأصلي — ما اتنعدلش) |
-| الزيب الشامل MD5 | `94ACDBE72C55D8CF782468C38272E1FF` |
-| حجم الزيب | 72.42 MB |
+| bootanimation.zip MD5 | `4eb3115df77e1c749f27893b13a39c25` |
+| الزيب الشامل MD5 | `5B553D1E09AD73AD918B4C5F0BC52D26` |
+| الزيب الشامل SHA256 | `0628E6E7349BF4E33726C51BD5767422A706093F9AB7B94C4DFEBA7C63AF6E90` |
+| حجم الزيب | 77,481,156 بايت (73.89 MiB) |
 
 ### الخصائص بعد التركيب
 
@@ -45,13 +54,14 @@ Face: sensorId 1008 / CustomFaceProvider
 
 ## 🔧 إيه اللي بيحصل
 
-الزيب بيركّب 3 موديولات Magisk:
+الزيب بيركّب 4 موديولات Magisk:
 
 | الموديول | الوظيفة |
 |---|---|
 | `callrecording_pixel_247` | Dialer 247 الموقّع من Google + bind-mount للـ APK المباتش + كتم إعلان بداية/نهاية التسجيل + phenotype flags |
 | `faceunlock_fix_a21s` | `/vendor/overlay/FaceConfigA21s.apk` عبر magic mount |
 | `a21s_postboot_fix` | إعدادات Treble الصحيحة، خصائص الصوت/البلوتوث/الكاميرا، وتعطيل auto-update بتاع Dialer في كل إقلاع — وبيعيد المحاولة لحد ما الشاشة تُفتح (FBE) |
+| `a21s_bootanim_fix` | أنيميشن الإقلاع الأصلي متمركز على شاشة 720x1600 (جديد في v2) |
 
 كمان بيصلح `busybox` بتاع Magisk لو ناقص.
 
@@ -59,13 +69,13 @@ Face: sensorId 1008 / CustomFaceProvider
 
 ## 📥 التركيب
 
-### لا يمكن تثبيته من الماجيسك مباشرة والسبب انه ليس مودل واحد ولكن ثلاثه داخل ملف 
-### لكن عند تثبيته من الريكفري يتم اضافة الثلاث مودلات تلقائيا داخل الماجيسك
+### لا يمكن تثبيته من الماجيسك مباشرة والسبب انه ليس مودل واحد ولكن اربعه داخل ملف
+### لكن عند تثبيته من الريكفري يتم اضافة المودلات تلقائيا داخل الماجيسك
 
 ### من الريكفري (TWRP / OrangeFox)
 1. فلش الروم
 2. فلش Magisk (البوت المباتش) — **لازم**
-3. Install ← الزيب ← Swipe ← Reboot ← افتح الشاشة
+3. Install ← `A21s-AllInOne-Fix-v2.zip` ← Swipe ← Reboot ← افتح الشاشة
 
 > الزيب **ما بيpatchش البوت**. Magisk لازم يكون مركّب قبل أول إقلاع. الريكفري مش محتاج روت داخل أندرويد (له root بتاعه)، بس التشغيل محتاج Magisk.
 
@@ -81,7 +91,10 @@ adb shell 'pm path com.google.android.dialer | sed "s/package://" | xargs md5sum
 # => afda7acfc72a8c6bcfae6470b1a86ffe
 
 adb shell 'ls /data/adb/modules'
-# => a21s_postboot_fix  callrecording_pixel_247  faceunlock_fix_a21s
+# => a21s_bootanim_fix  a21s_postboot_fix  callrecording_pixel_247  faceunlock_fix_a21s
+
+adb shell 'md5sum /product/media/bootanimation.zip'
+# => 4eb3115df77e1c749f27893b13a39c25
 
 adb shell 'getprop persist.sys.phh.caf.audio_policy; getprop persist.sys.phh.disable_audio_effects'
 # => 0 , 1
@@ -103,15 +116,16 @@ adb shell 'md5sum /vendor/lib64/libexynoscamera3.so'
 - خصائص الكاميرا الحالية متلمسش (`camera_ids=false`, `include_all_cameras=true`).
 - كاميرا 0 على PE13 أقصى JPEG `4000x3000`. محاولات 48MP الحقيقية فشلت بسبب timeout في الـ HAL، والـ HAL رجع للأصل. مفيش أي باتش كاميرا في الريبو ده.
 - لو عملت Format Data، الموديولات تتنصب من الزيب في أول إقلاع — بس لازم تفلش Magisk كمان.
+- متغيّرش تصميم أنيميشن الإقلاع؛ الموديول بيستخدم نفس رسومات الروم الأصلية.
 
 ---
 
-## 📁 محتوى الريبو
+## 📁 محتوى الريبو والتحميل
 
 | المسار | الوصف |
 |---|---|
-| `A21s-AllInOne-Fix-v1.zip` | الزيب الشامل الجاهز للتركيب |
-| `A21s-AllInOne-Fix-v1-notes.txt` | تعليمات التحقق والتركيب |
+| [Releases / v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) | الزيب الشامل الجاهز للتركيب + ملف التعليمات |
+| `A21s-AllInOne-Fix-v2-notes.txt` | تعليمات التحقق والتركيب |
 | `build_allinone_zip.ps1` | سكربت إعادة بناء الزيب من الملفات المصدر |
 | `fix-zips/` | الزيبات القديمة (magisk / recovery) للرجوع |
 | `tools/` | سكربتات إعادة التطبيق وإعدادات Treble |
