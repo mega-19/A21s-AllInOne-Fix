@@ -1,0 +1,6 @@
+id=a21s_fm_radio
+name=A21s FM Radio (S610)
+version=v1.5
+versionCode=6
+author=mega_19
+description=Enables the built-in RichWave S610 FM receiver of the Galaxy A21s (SM-A217F) on a Treble GSI. Installs a small privileged player app plus the tuner helper (fmctl) and the audio-routing scripts. Fully removable: no vendor partition is modified.

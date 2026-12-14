@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- Granted to the privileged FM player so it can capture the tuner audio.
+         Both are declared as signature|privileged in the platform manifest. -->
+    <privapp-permissions package="com.a21s.fm">
+        <permission name="android.permission.CAPTURE_TUNER_AUDIO_INPUT" />
+        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+    </privapp-permissions>
+</permissions>
