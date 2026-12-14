@@ -8,6 +8,7 @@
 | تسجيل المكالمات بس | [`projects/call-recording-fix/`](projects/call-recording-fix/) |
 | Face Unlock بس | [`projects/face-unlock-fix/`](projects/face-unlock-fix/) |
 | إعدادات Treble بس | [`projects/treble-settings-fix/`](projects/treble-settings-fix/) |
+| راديو FM بس | [`projects/fm-radio/`](projects/fm-radio/) |
 
 الدليل العربي الكامل لكل الإصلاحات في [`README-AR.txt`](README-AR.txt).
 التفاصيل اللي تحت خاصة بالمشروع المجمّع (v2).
@@ -145,7 +146,8 @@ adb shell 'md5sum /vendor/lib64/libexynoscamera3.so'
 | `combined/A21s-AllInOne-Fix-v2-notes.txt` | تعليمات التحقق والتركيب |
 | `projects/call-recording-fix/` | تسجيل المكالمات لوحده (magisk / recovery، ونسخة pixel247 الحالية) |
 | `projects/face-unlock-fix/` | Face Unlock لوحده (magisk / recovery) |
-| `projects/treble-settings-fix/` | إعدادات Treble: سكربت التطبيق + ملف الإعدادات |
+| `projects/treble-settings-fix/` | إعدادات Treble: زيب Magisk منفصل + سكربت التطبيق + ملف الإعدادات |
+| `projects/fm-radio/` | راديو FM (S610): زيب الموديول v1.5 + ملاحظات الإصدار |
 | `README-AR.txt` | الدليل العربي الكامل للإصلاحات |
 
 ---

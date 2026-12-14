@@ -18,10 +18,12 @@ persist.sys.phh.samsung.camera_ids=false
 persist.sys.phh.include_all_cameras=true
 ```
 
-> المشروع ده سكربتات وإعدادات (مفيش زيب منفصل) — داخل الزيب الشامل هو موديول `a21s_postboot_fix`.
+> الزيب المنفصل `TrebleSettingsFix-magisk.zip` هو نفس موديول `a21s_postboot_fix`
+> اللي جوه الزيب الشامل بالحرف — ثبّته من تطبيق Magisk لو محتاج الإصلاح ده لوحده.
 
 ## الملفات هنا
 
+- `TrebleSettingsFix-magisk.zip` — موديول Magisk جاهز للتركيب من التطبيق
 - `apply_treble_settings_a21s.ps1` — سكربت تطبيق الإعدادات يدويًا عبر adb
 - `treble_prefs_a21s.xml` — ملف إعدادات TrebleApp الجاهز
 
