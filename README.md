@@ -1,3 +1,19 @@
+# إصلاحات SM-A217F — المجمّع والمشاريع المنفردة
+
+الريبو ده فيه **مشروع مجمّع** و**مشاريع منفردة**، كلها في ريبو واحد:
+
+| عايز إيه؟ | خد منين |
+|---|---|
+| كل الإصلاحات مرة واحدة (تسجيل مكالمات + Face Unlock + إعدادات Treble + أنيميشن إقلاع) | [`combined/`](combined/) — أو من [Releases v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) |
+| تسجيل المكالمات بس | [`projects/call-recording-fix/`](projects/call-recording-fix/) |
+| Face Unlock بس | [`projects/face-unlock-fix/`](projects/face-unlock-fix/) |
+| إعدادات Treble بس | [`projects/treble-settings-fix/`](projects/treble-settings-fix/) |
+
+الدليل العربي الكامل لكل الإصلاحات في [`README-AR.txt`](README-AR.txt).
+التفاصيل اللي تحت خاصة بالمشروع المجمّع (v2).
+
+---
+
 # A21s All-in-One Fix v2
 
 زيب واحد يركّب كل إصلاحات Samsung Galaxy A21s على Pixel Experience 13 (Treble GSI) بعد الفلاش النضيف — من غير أي أوامر adb أو سكربتات يدوية.
@@ -125,10 +141,12 @@ adb shell 'md5sum /vendor/lib64/libexynoscamera3.so'
 | المسار | الوصف |
 |---|---|
 | [Releases / v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) | الزيب الشامل الجاهز للتركيب + ملف التعليمات |
-| `A21s-AllInOne-Fix-v2-notes.txt` | تعليمات التحقق والتركيب |
-| `build_allinone_zip.ps1` | سكربت إعادة بناء الزيب من الملفات المصدر |
-| `fix-zips/` | الزيبات القديمة (magisk / recovery) للرجوع |
-| `tools/` | سكربتات إعادة التطبيق وإعدادات Treble |
+| `combined/` | المشروع المجمّع: زيب v1 + التعليمات + سكربت البناء |
+| `combined/A21s-AllInOne-Fix-v2-notes.txt` | تعليمات التحقق والتركيب |
+| `projects/call-recording-fix/` | تسجيل المكالمات لوحده (magisk / recovery، ونسخة pixel247 الحالية) |
+| `projects/face-unlock-fix/` | Face Unlock لوحده (magisk / recovery) |
+| `projects/treble-settings-fix/` | إعدادات Treble: سكربت التطبيق + ملف الإعدادات |
+| `README-AR.txt` | الدليل العربي الكامل للإصلاحات |
 
 ---
 
