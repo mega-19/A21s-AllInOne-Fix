@@ -1,10 +1,10 @@
 $ErrorActionPreference = 'Stop'
 
 $fixDir = 'D:\programs\2_SOFTWARE\SM-A21s\Roms\Custom roms\Android 13\pixel rom\Pixel Experience\fix-zips'
-$outZip = Join-Path $fixDir 'A21s-AllInOne-Fix-v2.zip'
-$tmp    = 'D:\opencode_camera_extract\keep\_allinone_stage'
-$trebleSrc = 'D:\opencode_camera_extract\keep\workspace-fixes\treble_prefs_a21s.xml'
-$bootSrc = 'D:\opencode_camera_extract\keep\bootanim_fix'
+$outZip = Join-Path $fixDir 'combined\A21s-AllInOne-Fix-v3.zip'
+$tmp    = Join-Path $env:TEMP 'a21s_allinone_stage_v3'
+$trebleSrc = Join-Path $fixDir 'treble-settings-fix\treble_prefs_a21s.xml'
+$v2Zip = Join-Path $fixDir 'combined\A21s-AllInOne-Fix-v2.zip'
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -24,9 +24,10 @@ function Extract-Entry($zipPath, $entryName, $destPath) {
     } finally { $z.Dispose() }
 }
 
-$crZip = Join-Path $fixDir 'CallRecordingFix-pixel247-magisk.zip'
-$crRec = Join-Path $fixDir 'CallRecordingFix-pixel247-recovery.zip'
-$fuZip = Join-Path $fixDir 'FaceUnlockFix-magisk.zip'
+$crZip = Join-Path $fixDir 'call-recording-fix\CallRecordingFix-pixel247-magisk.zip'
+$crRec = Join-Path $fixDir 'call-recording-fix\CallRecordingFix-pixel247-recovery.zip'
+$fuZip = Join-Path $fixDir 'face-unlock-fix\FaceUnlockFix-magisk.zip'
+$fmZip = Join-Path $fixDir 'fm-radio\A21s-FM-Radio-v1.5.zip'
 
 # ---- call recording module ----
 Extract-Entry $crZip 'module.prop'                 "$tmp\files\callrecording\module.prop"
@@ -42,10 +43,10 @@ Extract-Entry $crRec 'busybox'                     "$tmp\files\busybox"
 Extract-Entry $fuZip 'module.prop'                 "$tmp\files\faceunlock\module.prop"
 Extract-Entry $fuZip 'vendor/overlay/FaceConfigA21s.apk' "$tmp\files\faceunlock\vendor\overlay\FaceConfigA21s.apk"
 
-# ---- boot animation module (already rebuilt for 720x1600, centered) ----
+# ---- boot animation module (already rebuilt for 720x1600, centered; taken from the v2 zip) ----
 New-Item -ItemType Directory -Force -Path "$tmp\files\bootanim\system\product\media" | Out-Null
-Copy-Item -LiteralPath "$bootSrc\module.prop" -Destination "$tmp\files\bootanim\module.prop" -Force
-Copy-Item -LiteralPath "$bootSrc\system\product\media\bootanimation.zip" -Destination "$tmp\files\bootanim\system\product\media\bootanimation.zip" -Force
+Extract-Entry $v2Zip 'files/bootanim/module.prop'                          "$tmp\files\bootanim\module.prop"
+Extract-Entry $v2Zip 'files/bootanim/system/product/media/bootanimation.zip' "$tmp\files\bootanim\system\product\media\bootanimation.zip"
 if (-not (Test-Path -LiteralPath "$tmp\files\bootanim\system\product\media\bootanimation.zip")) { throw 'bootanimation.zip missing' }
 
 # ---- treble prefs ----
@@ -159,7 +160,24 @@ fi
 echo "done. caf=$(getprop persist.sys.phh.caf.audio_policy) eff=$(getprop persist.sys.phh.disable_audio_effects)" >> "$LOG"
 exit 0
 '@
+$postService = $postService.Replace("`r`n", "`n").Replace("`r", "`n")
 [IO.File]::WriteAllText("$tmp\files\postboot\service.sh", $postService, (New-Object Text.UTF8Encoding($false)))
+
+# ---- FM radio module (whole tree from the standalone FM zip) ----
+$zf = [IO.Compression.ZipFile]::OpenRead($fmZip)
+try {
+    foreach ($e in $zf.Entries) {
+        $rel = $e.FullName.Replace('\', '/')
+        if ($rel.EndsWith('/')) { continue }
+        $dest = Join-Path "$tmp\files\fmradio" ($rel.Replace('/', '\'))
+        $dir = Split-Path -Parent $dest
+        if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+        $s = $e.Open()
+        $f = [IO.File]::Create($dest)
+        try { $s.CopyTo($f) } finally { $f.Dispose(); $s.Dispose() }
+    }
+} finally { $zf.Dispose() }
+if (-not (Test-Path -LiteralPath "$tmp\files\fmradio\bin\fmctl")) { throw 'fmctl missing in FM payload' }
 
 # ---- recovery updater ----
 New-Item -ItemType Directory -Force -Path "$tmp\META-INF\com\google\android" | Out-Null
@@ -174,8 +192,8 @@ MODROOT=/data/adb/modules
 ui_print() { echo "$1"; }
 
 ui_print "=================================="
-ui_print " A21s All-in-One Fix v2"
-ui_print " Dialer + Face + Treble + Boot"
+ui_print " A21s All-in-One Fix v3"
+ui_print " Dialer + Face + Treble + Boot + FM"
 ui_print "=================================="
 
 mount /data 2>/dev/null || true
@@ -239,7 +257,17 @@ cp -f "$TMP/files/bootanim/system/product/media/bootanimation.zip" "$B/system/pr
 chmod 0644 "$B/module.prop" "$B/system/product/media/bootanimation.zip"
 restorecon -R "$B" 2>/dev/null || true
 
-# 5) Repair Magisk busybox when the boot patch has no app installed
+# 5) FM radio (Magisk module, id=a21s_fm_radio)
+R="$MODROOT/a21s_fm_radio"
+ui_print "- installing FM radio module"
+rm -rf "$R"
+mkdir -p "$R"
+cp -rf "$TMP/files/fmradio"/* "$R/"
+chmod 0755 "$R/bin/fmctl" "$R/bin/"*.sh "$R/uninstall.sh" 2>/dev/null || true
+chmod 0644 "$R/module.prop" "$R/system/priv-app/A21sFMRadio/A21sFMRadio.apk" "$R/system/etc/permissions/privapp-permissions-com.a21s.fm.xml" 2>/dev/null || true
+restorecon -R "$R" 2>/dev/null || true
+
+# 6) Repair Magisk busybox when the boot patch has no app installed
 mkdir -p /data/adb/magisk
 cp -f "$TMP/files/busybox" /data/adb/magisk/busybox
 chmod 0755 /data/adb/magisk/busybox
@@ -256,8 +284,9 @@ rm -rf "$TMP"
 ui_print "Done. Reboot once, then verify."
 exit 0
 '@
+$updateBinary = $updateBinary.Replace("`r`n", "`n").Replace("`r", "`n")
 [IO.File]::WriteAllText("$tmp\META-INF\com\google\android\update-binary", $updateBinary, (New-Object Text.UTF8Encoding($false)))
-[IO.File]::WriteAllText("$tmp\META-INF\com\google\android\updater-script", "ui_print(`"A21s All-in-One Fix v2`");`n", (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText("$tmp\META-INF\com\google\android\updater-script", "ui_print(`"A21s All-in-One Fix v3`");`n", (New-Object Text.UTF8Encoding($false)))
 
 # NOTE: do NOT put module.prop at the zip root. Magisk Manager would treat the
 # zip as a plain module and skip our META-INF update-binary, installing nothing.

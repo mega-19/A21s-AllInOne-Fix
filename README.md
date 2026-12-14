@@ -4,7 +4,7 @@
 
 | عايز إيه؟ | خد منين |
 |---|---|
-| كل الإصلاحات مرة واحدة (تسجيل مكالمات + Face Unlock + إعدادات Treble + أنيميشن إقلاع) | [`combined/`](combined/) — أو من [Releases v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) |
+| كل الإصلاحات مرة واحدة (تسجيل مكالمات + Face Unlock + إعدادات Treble + أنيميشن إقلاع + راديو FM) | [`combined/`](combined/) — أو من [Releases v3](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v3) |
 | تسجيل المكالمات بس | [`projects/call-recording-fix/`](projects/call-recording-fix/) |
 | Face Unlock بس | [`projects/face-unlock-fix/`](projects/face-unlock-fix/) |
 | إعدادات Treble بس | [`projects/treble-settings-fix/`](projects/treble-settings-fix/) |
@@ -20,6 +20,14 @@
 زيب واحد يركّب كل إصلاحات Samsung Galaxy A21s على Pixel Experience 13 (Treble GSI) بعد الفلاش النضيف — من غير أي أوامر adb أو سكربتات يدوية.
 
 الإصلاحات كلها **systemless**؛ صورة الروم نفسها **ما اتنعدلتش**.
+
+---
+
+## 🆕 الجديد في v3
+
+- **راديو FM بقى جوه الزيب الشامل**: الإنستالر بقى فيه 5 أقسام — قسم خامس بيتركّب موديول `a21s_fm_radio` (نفس موديول المشروع المستقل [`projects/fm-radio/`](projects/fm-radio/) بالحرف، تطبيق 2.8).
+- المشروع المستقل لسه موجود لوحده زي ما هو؛ المجمّع بقى بديله الكامل.
+- باقي محتوى v2 زي ما هو من غير تغيير.
 
 ---
 
@@ -79,6 +87,7 @@ Face: sensorId 1008 / CustomFaceProvider
 | `faceunlock_fix_a21s` | `/vendor/overlay/FaceConfigA21s.apk` عبر magic mount |
 | `a21s_postboot_fix` | إعدادات Treble الصحيحة، خصائص الصوت/البلوتوث/الكاميرا، وتعطيل auto-update بتاع Dialer في كل إقلاع — وبيعيد المحاولة لحد ما الشاشة تُفتح (FBE) |
 | `a21s_bootanim_fix` | أنيميشن الإقلاع الأصلي متمركز على شاشة 720x1600 (جديد في v2) |
+| `a21s_fm_radio` | راديو FM بشريحة S610 عبر HAL الستوك (جديد في v3 — نفس موديول [`projects/fm-radio/`](projects/fm-radio/)) |
 
 كمان بيصلح `busybox` بتاع Magisk لو ناقص.
 
@@ -141,7 +150,8 @@ adb shell 'md5sum /vendor/lib64/libexynoscamera3.so'
 
 | المسار | الوصف |
 |---|---|
-| [Releases / v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) | الزيب الشامل الجاهز للتركيب + ملف التعليمات |
+| [Releases / v3](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v3) | الزيب الشامل الأحدث (شامل FM) + ملف التعليمات |
+| [Releases / v2](https://github.com/mega-19/A21s-AllInOne-Fix/releases/tag/v2) | الزيب الشامل v2 + ملف التعليمات |
 | `combined/` | المشروع المجمّع: زيب v1 + التعليمات + سكربت البناء |
 | `combined/A21s-AllInOne-Fix-v2-notes.txt` | تعليمات التحقق والتركيب |
 | `projects/call-recording-fix/` | تسجيل المكالمات لوحده (magisk / recovery، ونسخة pixel247 الحالية) |

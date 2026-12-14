@@ -1,0 +1,40 @@
+=========================================================
+A21s-AllInOne-Fix-v3.zip — زيب واحد بعد فلاش الروم (+ FM)
+=========================================================
+
+MD5: 46DEC657AA49CFD7122F368AFD04236C
+الحجم: 74.38 MB (77,998,289 بايت)
+
+جديد في v3:
+- إضافة موديول راديو FM (a21s_fm_radio) كقسم خامس في الإنستالر —
+  نفس موديول المشروع المستقل projects/fm-radio بالحرف (تطبيق 2.8).
+  المشروع المستقل لسه موجود لوحده زي ما هو.
+
+المحتوى الكامل (5 موديولات):
+- callrecording_pixel_247 : تسجيل المكالمات (Dialer 247)
+- faceunlock_fix_a21s     : Face Unlock
+- a21s_postboot_fix       : إعدادات Treble
+- a21s_bootanim_fix       : أنيميشن الإقلاع متمركز (720x1600)
+- a21s_fm_radio           : راديو FM (S610) — جديد في v3
+
+التركيب (نفس v2):
+1) فلش الروم.
+2) فلش Magisk (البوت المباتش) — لازم قبل أول إقلاع.
+3) من TWRP / OrangeFox: Install > اختر A21s-AllInOne-Fix-v3.zip
+   > Swipe to flash > Reboot.
+   الزيب ما بيتركبش من تطبيق Magisk مباشرة لأنه مش موديول واحد
+   لكن عدة موديولات في ملف واحد — الريكفري بيثبته تلقائيًا.
+
+التحقق بعد أول إقلاع وفتح الشاشة:
+  adb shell ls /data/adb/modules
+  # => a21s_bootanim_fix  a21s_fm_radio  a21s_postboot_fix
+  #    callrecording_pixel_247  faceunlock_fix_a21s
+
+بعد الريبوت افتح تطبيق A21s FM Radio وامنحه root مرة واحدة.
+السماعة السلكية (3.5mm) هي الأنتينا.
+
+تحذيرات (نفس v2):
+- متحذفش /vendor/overlay/FaceConfigA21s.apk
+- متعملش force-stop أو battery restriction لـ TrebleApp
+- Alternate audio policy يفضل OFF
+- خصائص الكاميرا الحالية متلمستهاش
